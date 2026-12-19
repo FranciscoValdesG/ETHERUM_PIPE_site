@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ETHERUM PIPE - project and asset manager for VFX and animation</title>
+<meta name="description" content="Creates the folder tree, names and versions your scenes, and opens them in Houdini, Blender, Unreal, Substance Painter, Krita and PureRef.">
+<meta property="og:title" content="ETHERUM PIPE">
+<meta property="og:description" content="Project and asset manager for VFX and animation. Runs standalone, inside Houdini and inside Blender.">
+<meta property="og:image" content="assets/logo.png">
+<link rel="icon" href="assets/houdini.png" hidden>
+<style>
+  :root {
+    --bg: #121212;
+    --surface: #1a1a1a;
+    --line: #2a2a2a;
+    --border: #5a5a5a;
+    --text: #a6a6a6;
+    --muted: #8a8a8a;
+    --bright: #e6e6e6;
+    --accent: #3d566e;
+    --accent-hi: #6b93bb;
+    --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --mono: Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 17px; line-height: 1.6; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; }
+  a { color: var(--bright); text-decoration-color: var(--accent); text-underline-offset: 3px; }
+  a:hover { text-decoration-color: var(--accent-hi); }
+  :focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 3px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 28px; }
+
+  /* The slate: the one memorable element, mirrors the strip at the top of the app */
+  .slate { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .slate .wrap { display: flex; flex-wrap: wrap; gap: 14px 44px; padding-top: 16px; padding-bottom: 14px; align-items: flex-end; }
+  .field { min-width: 0; }
+  .field small { display: block; font-size: 12px; color: var(--muted); line-height: 1.3; }
+  .field output, .field .host { display: block; font-family: var(--mono); font-size: 15px; color: var(--bright); min-width: 7ch; }
+  .host { display: flex; gap: 2px; margin: 0; padding: 0; }
+  .host-row { display: flex; gap: 4px; margin-top: 2px; }
+  .host-row button { font: 13px var(--mono); color: var(--text); background: var(--line); border: 0; padding: 2px 9px; cursor: pointer; }
+  .host-row button:hover { color: var(--bright); }
+  .host-row button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .slate .field.brand { margin-right: auto; font-weight: 700; color: var(--text); letter-spacing: .02em; font-size: 15px; align-self: center; }
+
+  header.hero { padding: 84px 0 56px; }
+  h1 { font-size: clamp(44px, 8vw, 88px); line-height: 1; font-weight: 700; letter-spacing: -.03em; margin: 0 0 28px; color: var(--bright); }
+  .lede { max-width: 34em; font-size: 21px; line-height: 1.5; color: var(--text); margin: 0 0 36px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; padding: 11px 22px; background: var(--line); color: var(--bright); text-decoration: none; font-weight: 700; font-size: 15px; }
+  .btn:hover { background: #333; }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #4a6785; }
+
+  figure { margin: 0; }
+  .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--border); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 12px; max-width: 44em; }
+
+  section { padding: 76px 0 0; }
+  h2 { font-size: 28px; line-height: 1.2; letter-spacing: -.01em; margin: 0 0 28px; color: var(--bright); }
+  dl { margin: 0; }
+  .item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px 40px; padding: 22px 0; border-top: 1px solid var(--line); }
+  .item:last-child { border-bottom: 1px solid var(--line); }
+  dt { color: var(--bright); font-weight: 700; }
+  dd { margin: 0; max-width: 38em; }
+  code, pre { font-family: var(--mono); font-size: 14px; }
+  code { color: var(--bright); overflow-wrap: anywhere; }
+  pre { background: var(--surface); border: 1px solid var(--line); padding: 18px 20px; overflow-x: auto; margin: 0; line-height: 1.55; color: var(--text); }
+  pre b { color: var(--bright); font-weight: 400; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .split p { margin: 0 0 16px; max-width: 30em; }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 14px 34px; list-style: none; padding: 0; margin: 0; }
+  .tools li { display: flex; align-items: center; gap: 11px; color: var(--bright); }
+  .tools img { width: 32px; height: 32px; display: block; }
+
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .steps pre + h3 { margin-top: 34px; }
+  h3 { font-size: 17px; margin: 0 0 10px; color: var(--bright); }
+  .steps > div { margin-bottom: 30px; }
+  .steps p { margin: 0 0 10px; max-width: 40em; }
+
+  footer { margin-top: 96px; border-top: 1px solid var(--line); padding: 26px 0 48px; font-size: 14px; color: var(--muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+
+  @media (max-width: 760px) {
+    html { font-size: 16px; }
+    header.hero { padding: 52px 0 40px; }
+    .lede { font-size: 18px; }
+    .item, .split, .pair { grid-template-columns: 1fr; }
+    .slate .field.brand { flex-basis: 100%; }
+    section { padding-top: 56px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .field output { animation: fill .5s ease-out both; }
+    .field:nth-child(3) output { animation-delay: .08s; }
+    .field:nth-child(4) output { animation-delay: .16s; }
+    .field:nth-child(5) output { animation-delay: .24s; }
+    @keyframes fill { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+  }
+</style>
+</head>
+<body>
+
+<div class="slate" role="group" aria-label="Example of the project strip shown at the top of the app">
+  <div class="wrap">
+    <div class="field brand">ETHERUM PIPE</div>
+    <div class="field"><small>Project</small><output>Aurora</output></div>
+    <div class="field"><small>Sequence</small><output>SEQ010</output></div>
+    <div class="field"><small>Shot</small><output>SH020</output></div>
+    <div class="field"><small>Version</small><output>V003</output></div>
+    <div class="field">
+      <small>Host</small>
+      <div class="host-row" role="group" aria-label="Choose a host">
+        <button type="button" aria-pressed="true" data-host="Standalone">Standalone</button>
+        <button type="button" aria-pressed="false" data-host="Houdini">Houdini</button>
+        <button type="button" aria-pressed="false" data-host="Blender">Blender</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <header class="hero">
+    <h1>ETHERUM PIPE</h1>
+    <p class="lede">A project and asset manager for VFX and animation. It builds the folder tree, names and versions your scenes, and opens each one in the right tool.</p>
+    <div class="actions">
+      <a class="btn primary" href="#run">How to run it</a>
+    </div>
+  </header>
+
+  <figure class="shot">
+    <img src="assets/seq.png" width="1200" height="850" alt="The Sequence tab with project Aurora, sequence SEQ010 and shot SH020 selected. The strip above shows Project Aurora, Sequence SEQ010, Shot SH020, Version V003.">
+    <figcaption>Sequence tab. Pick a shot on the left and its departments appear on the right. The strip at the top always shows where you are and the latest version found.</figcaption>
+  </figure>
+
+  <section>
+    <h2>What it does</h2>
+    <dl>
+      <div class="item"><dt>One folder structure</dt><dd>New projects get the same tree every time, from <code>0001_SCRIPT</code> to <code>0011_UNREAL</code>, with a small JSON file describing each project and element.</dd></div>
+      <div class="item"><dt>Names and versions for you</dt><dd>Scenes are created headless and numbered in order: <code>Aurora_SEQ010_SH020_anim_V0003.hip</code>. No more <code>final_final2</code>.</dd></div>
+      <div class="item"><dt>Runs where you work</dt><dd>Use it as a Windows app, or open it inside Houdini or Blender. In Houdini it notices the scene you open, switches to its project and sets <code>$JOB</code>.</dd></div>
+      <div class="item"><dt>Opens the right tool</dt><dd>Select a folder and launch Houdini, Blender, Substance Painter, Krita, PureRef or Unreal Editor on the right file. New Houdini scenes start with an <code>ETHEREUMPIPE</code> node in a blue network box.</dd></div>
+      <div class="item"><dt>Stories in Blender</dt><dd>Every sequence gets a <code>story</code> folder. One click creates <code>Aurora_SEQ010_story_V001.blend</code> in Blender's Storyboarding mode.</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Works with</h2>
+    <ul class="tools">
+      <li><img src="assets/houdini.png" alt="">Houdini</li>
+      <li><img src="assets/blender.png" alt="">Blender</li>
+      <li><img src="assets/unreal.png" alt="">Unreal Engine</li>
+      <li><img src="assets/painter.png" alt="">Substance 3D Painter</li>
+      <li><img src="assets/krita.png" alt="">Krita</li>
+      <li><img src="assets/pureref.png" alt="">PureRef</li>
+      <li><img src="assets/usd.png" alt="">USD exports</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="split">
+      <div>
+        <h2>The tree it creates</h2>
+        <p>Characters and creatures get four steps, each with room for Houdini, Blender, exports and references. Sequences hold their shots, and every shot has its departments.</p>
+        <p>Everything is plain folders, so it stays readable outside the app.</p>
+      </div>
+<pre>Aurora/
+  0004_ENV/
+  0005_CHAR/assets/Mira/
+    <b>dev  mod  lookdev  rig</b>
+      hou/  blend/  ref/  export/
+  0009_SEQ/SEQ010/
+    story/
+    SH020/
+      <b>layout  anim  fx  cfx  render  comp  lighting</b>
+        hou/  blend/
+  0011_UNREAL/
+  _project_data/_p_data.json</pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>Assets</h2>
+    <figure class="shot"><img src="assets/char.png" width="1200" height="850" loading="lazy" alt="The Character tab listing the asset Mira with its dev, mod, lookdev and rig steps."><figcaption>Characters and creatures: dev, mod, lookdev and rig, each with its own hou, blend, ref and export folders. Create Project, ENV, SURFACE, ART, FX, CFX, Unreal and DEV have their own tabs.</figcaption></figure>
+  </section>
+
+  <section class="steps" id="run">
+    <h2>Run it</h2>
+    <div>
+      <h3>Standalone</h3>
+      <p>Needs Python 3.10 or newer with Tkinter, and Pillow.</p>
+<pre>pip install -r requirements.txt
+python src/etherum_Win.py</pre>
+    </div>
+    <div>
+      <h3>Inside Houdini</h3>
+      <p>Put this in a shelf tool or an HDA button. Calling <code>launch()</code> again reuses the open window.</p>
+<pre>import sys, os
+PIPE_DIR = r"C:\path\to\ETHERUM_PIPE"
+os.environ["ETHERUM_PIPE_DIR"] = PIPE_DIR
+sys.path.insert(0, os.path.join(PIPE_DIR, "src"))
+import etherum_Houdini
+etherum_Houdini.launch()</pre>
+    </div>
+    <div>
+      <h3>Inside Blender</h3>
+      <p>Install <code>src/etherum_Blender_Addon.py</code> from Edit &gt; Preferences &gt; Add-ons, then open View3D &gt; Sidebar &gt; ETHERUM PIPE. Set <code>ETHERUM_PIPE_DIR</code> to the repository folder so icons are found.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Version 1.5.0</span>
+    <span>Internal studio pipeline. All rights reserved.</span>
+  </div>
+</footer>
+
+<script>
+  // Host switcher in the strip: shows the three ways the app runs
+  var buttons = document.querySelectorAll(".host-row button");
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      buttons.forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+    });
+  });
+</script>
+</body>
+</html>
