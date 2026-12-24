@@ -1,3 +1,3 @@
-# ETHERUM PIPE - landing page
+# BLU PIPE - landing page
 
-Static landing page for ETHERUM PIPE, served with GitHub Pages. The application source is not part of this repository.
+Static landing page for BLU PIPE, served with GitHub Pages. The application source is not part of this repository.
