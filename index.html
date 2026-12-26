@@ -6,9 +6,9 @@
 <title>BLU PIPE - project and asset manager for VFX and animation</title>
 <meta name="description" content="Creates the folder tree, names and versions your scenes, and opens them in Houdini, Blender, Unreal, Substance Painter, Krita and PureRef.">
 <meta property="og:title" content="BLU PIPE">
-<meta property="og:description" content="Project and asset manager for VFX and animation. Runs standalone, inside Houdini and inside Blender.">
+<meta property="og:description" content="Project and asset manager for VFX and animation. Runs standalone, inside Houdini and Blender, and next to Unreal Engine.">
 <meta property="og:image" content="assets/logo.png">
-<link rel="icon" href="assets/houdini.png" hidden>
+<link rel="icon" type="image/png" href="assets/favicon.png">
 <style>
   :root {
     --bg: #121212;
@@ -116,6 +116,7 @@
         <button type="button" aria-pressed="true" data-host="Standalone">Standalone</button>
         <button type="button" aria-pressed="false" data-host="Houdini">Houdini</button>
         <button type="button" aria-pressed="false" data-host="Blender">Blender</button>
+        <button type="button" aria-pressed="false" data-host="Unreal">Unreal</button>
       </div>
     </div>
   </div>
@@ -138,10 +139,12 @@
   <section>
     <h2>What it does</h2>
     <dl>
-      <div class="item"><dt>One folder structure</dt><dd>New projects get the same tree every time, from <code>0001_SCRIPT</code> to <code>0011_UNREAL</code>, with a small JSON file describing each project and element.</dd></div>
+      <div class="item"><dt>One folder structure</dt><dd>New projects get the same tree every time, from <code>0001_SCRIPT</code> to <code>0013_CFX</code>, with a small JSON file describing each project and element.</dd></div>
       <div class="item"><dt>Names and versions for you</dt><dd>Scenes are created headless and numbered in order: <code>Aurora_SEQ010_SH020_anim_V0003.hip</code>. No more <code>final_final2</code>.</dd></div>
       <div class="item"><dt>Runs where you work</dt><dd>Use it as a Windows app, or open it inside Houdini or Blender, or next to Unreal Editor. It notices the scene or level you open, switches to its project and shows where you are. In Houdini it also sets <code>$JOB</code>.</dd></div>
       <div class="item"><dt>Opens the right tool</dt><dd>Select a folder and launch Houdini, Blender, Substance Painter, Krita, PureRef or Unreal Editor on the right file. New Houdini scenes start with a <code>BLUPIPE</code> node in a blue network box.</dd></div>
+      <div class="item"><dt>Substance Painter projects, set up</dt><dd>Pick a mesh from the asset's <code>export</code> folder and choose the template, resolution, normal map format, UDIMs, baked maps and color management. Painter opens with the project created and saved under its versioned name. Your last options are remembered.</dd></div>
+      <div class="item"><dt>USD assets in Blender</dt><dd>BLU USD, a separate add-on for Blender 5.2 or newer, builds and edits USD assets with a live view of the stage: layers, variants, references, payloads and materials. It checks the asset and packs it as a single file or <code>.usdz</code>.</dd></div>
       <div class="item"><dt>Stories in Blender</dt><dd>Every sequence gets a <code>story</code> folder. One click creates <code>Aurora_SEQ010_story_V001.blend</code> in Blender's Storyboarding mode.</dd></div>
       <div class="item"><dt>Progress in Notion</dt><dd>Connect your Notion account once and press Update Notion. Each project gets a page with one table per tab, and a steps table where every step has its own status: not started (red), in progress (yellow), done (green). Invite your team or guests with Share in Notion.</dd></div>
     </dl>
@@ -156,7 +159,7 @@
       <li><img src="assets/painter.png" alt="">Substance 3D Painter</li>
       <li><img src="assets/krita.png" alt="">Krita</li>
       <li><img src="assets/pureref.png" alt="">PureRef</li>
-      <li><img src="assets/usd.png" alt="">USD exports</li>
+      <li><img src="assets/usd.png" alt="">USD</li>
     </ul>
   </section>
 
@@ -214,6 +217,7 @@ blu_Houdini.launch()</pre>
     <div>
       <h3>Inside Blender</h3>
       <p>Install <code>src/blu_Blender_Addon.py</code> from Edit &gt; Preferences &gt; Add-ons, then open View3D &gt; Sidebar &gt; BLU PIPE. Set <code>BLU_PIPE_DIR</code> to the repository folder so icons are found.</p>
+      <p>For USD assets, install <code>blender_Addons/blu_usd-1.0.0.zip</code> from Edit &gt; Preferences &gt; Get Extensions &gt; Install from Disk, then open View3D &gt; Sidebar &gt; BLU USD.</p>
     </div>
   </section>
 </main>
@@ -226,7 +230,7 @@ blu_Houdini.launch()</pre>
 </footer>
 
 <script>
-  // Host switcher in the strip: shows the three ways the app runs
+  // Host switcher in the strip: shows the four ways the app runs
   var buttons = document.querySelectorAll(".host-row button");
   buttons.forEach(function (b) {
     b.addEventListener("click", function () {
